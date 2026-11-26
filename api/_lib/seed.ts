@@ -34,7 +34,7 @@ const MIN = 60_000;
 /** Fixed dates in this file are written as of this day and shifted so they stay relative to now. */
 const AUTHORED_ON = Date.UTC(2026, 10, 26);
 function shiftDate(date: string, now: number): string {
-  const days = Math.round((now - AUTHORED_ON) / (24 * 60 * MIN));
+  const days = Math.floor((now - AUTHORED_ON) / (24 * 60 * MIN));
   const d = new Date(date + 'T12:00:00Z');
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
@@ -696,8 +696,8 @@ export function buildSeed(nowDate: Date = new Date()): SeedData {
       const other = pick(rand, companyUsers);
       const subject = pick(rand, subjectPool[category]).replace('{name}', other.name.replace(/^Dr\. /, ''));
       const target = SLA_TARGETS[priority];
-      const respMet = rand() < 0.94;
-      const resMet = rand() < 0.88;
+      const respMet = rand() < 0.96;
+      const resMet = rand() < 0.95;
       const respMin = Math.max(3, Math.round(target.response * (respMet ? 0.1 + rand() * 0.85 : 1.1 + rand() * 0.9)));
       const resMin = Math.max(respMin + 10, Math.round(target.resolution * (resMet ? 0.15 + rand() * 0.8 : 1.05 + rand() * 0.7)));
       const firstResponse = addBusinessMinutes(new Date(created), respMin).getTime();
