@@ -40,7 +40,6 @@ export interface AppOptions {
 }
 
 function summary(t: Ticket): TicketSummary {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { description: _d, events: _e, ...rest } = t;
   return rest;
 }
