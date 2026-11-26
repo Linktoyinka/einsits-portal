@@ -101,7 +101,7 @@ describe('TicketDetailPage', () => {
   });
 
   it('rolls the status back when the server refuses', async () => {
-    mockApi('tech-priya', (url, init) => (init.method === 'PATCH' ? { status: 403, body: { error: 'Your role cannot do this.' } } : undefined));
+    mockApi('tech-priya', (_url, init) => (init.method === 'PATCH' ? { status: 403, body: { error: 'Your role cannot do this.' } } : undefined));
     const user = userEvent.setup();
     const { store } = renderRoute(<TicketDetailPage />, route);
     const select = await screen.findByRole('combobox', { name: 'Status' });
