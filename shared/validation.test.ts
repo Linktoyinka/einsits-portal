@@ -39,7 +39,7 @@ describe('validateNewTicket', () => {
 describe('isValidFileName', () => {
   it('accepts ordinary names and refuses paths', () => {
     expect(isValidFileName('Q-3318-T14.pdf')).toBe(true);
-    expect(isValidFileName('C:\temp\x.pdf')).toBe(false);
+    expect(isValidFileName(['C:', 'temp', 'x.pdf'].join('/'))).toBe(false);
     expect(isValidFileName('noextension')).toBe(false);
   });
 });
