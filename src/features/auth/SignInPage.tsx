@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { ROLE_LABEL } from '../../../shared/models';
 import { errorMessage, useGetDemoUsersQuery, useSignInMutation } from '../../app/api';
-import { Footer, Wordmark } from '../../components/Brand';
+import { Footer, SITE_URL, Wordmark } from '../../components/Brand';
 import { initials } from '../../components/format';
 import { IconChevron } from '../../components/icons';
 
@@ -43,9 +43,9 @@ export default function SignInPage() {
         <section className="signin-card" aria-labelledby="who">
           <h2 id="who">Sign in as</h2>
           <p className="muted signin-note">This is a working demo with sample data, so there is no password. Pick a person to see the portal from their side.</p>
-          {isLoading && <p className="muted">Loading people…</p>}
           {isError && <p role="alert">The demo server did not answer. Refresh to try again.</p>}
-          <ul className="people">
+          <ul className="people" aria-busy={isLoading}>
+            {isLoading && [0, 1, 2, 3].map((i) => <li key={i} className="person-skeleton" aria-hidden="true" />)}
             {people?.map((p) => (
               <li key={p.id}>
                 <button type="button" className="person" onClick={() => choose(p.id)} disabled={signingIn} aria-describedby={`blurb-${p.id}`}>
@@ -73,7 +73,7 @@ export default function SignInPage() {
 
         <p className="signin-hours">
           Service desk Monday to Friday, 9:00 to 18:00 · <a href="tel:+16396380555">639-638-0555</a> ·{' '}
-          <a href="https://einsits.ca/it-managed-services-saskatoon.html">Managed IT services</a>
+          <a href={SITE_URL}>Back to einsits.ca</a>
         </p>
       </main>
       <Footer />

@@ -4,7 +4,7 @@ import { ROLE_LABEL } from '../../shared/models';
 import { useGetSessionQuery, useResetDemoMutation, useSignOutMutation } from '../app/api';
 import { useAppDispatch, useAppSelector } from '../app/store';
 import { dismissToast, openPalette, setNavOpen, showToast, togglePalette } from '../app/uiSlice';
-import { Footer, Wordmark } from './Brand';
+import { Footer, SITE_URL, Wordmark } from './Brand';
 import { initials } from './format';
 import { IconClose, IconCompany, IconDashboard, IconDevices, IconMenu, IconReset, IconSearch, IconSignOut, IconTickets } from './icons';
 
@@ -145,11 +145,11 @@ export default function AppShell() {
         <button type="button" className="icon-btn nav-toggle" aria-label={navOpen ? 'Close menu' : 'Open menu'} aria-expanded={navOpen} aria-controls="sidenav" onClick={() => dispatch(setNavOpen(!navOpen))}>
           {navOpen ? <IconClose /> : <IconMenu />}
         </button>
-        <NavLink to="/tickets" className="brand" aria-label="EinsITS client portal home">
+        <NavLink to="/tickets" className="brand">
           <Wordmark small />
           <span className="brand-sub">Client Portal</span>
         </NavLink>
-        <button type="button" className="search-trigger" onClick={() => dispatch(openPalette())} aria-keyshortcuts="Control+K Meta+K">
+        <button type="button" className="search-trigger" onClick={() => dispatch(openPalette())} aria-keyshortcuts="Control+K Meta+K" aria-label="Jump to a ticket or device">
           <IconSearch />
           <span className="search-trigger-text">Jump to a ticket or device</span>
           <kbd>Ctrl K</kbd>
@@ -178,6 +178,9 @@ export default function AppShell() {
             <a href="tel:+16396380555">639-638-0555</a>
           </p>
           <p className="muted">After-hours support for urgent issues, 24x7.</p>
+          <p>
+            <a href={SITE_URL}>Back to einsits.ca</a>
+          </p>
         </div>
       </nav>
       <main id="main" className="main" tabIndex={-1}>
