@@ -20,6 +20,26 @@ export interface TicketQuery {
   deviceId?: string;
 }
 
+const HINT_KEY = 'eins_signed_in';
+
+/** A non-secret hint (the real session is an httpOnly cookie) used only to start requests early. */
+export function rememberSignedIn(on: boolean) {
+  try {
+    if (on) localStorage.setItem(HINT_KEY, '1');
+    else localStorage.removeItem(HINT_KEY);
+  } catch {
+    /* storage unavailable: no prefetch, nothing else changes */
+  }
+}
+
+export function probablySignedIn(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 const baseUrl = typeof window !== 'undefined' ? `${window.location.origin}/api` : '/api';
 
 export const api = createApi({
@@ -28,21 +48,44 @@ export const api = createApi({
   tagTypes: ['Session', 'Ticket', 'Device', 'Dashboard', 'People', 'Company'],
   endpoints: (b) => ({
     getDemoUsers: b.query<DemoUser[], void>({ query: () => 'demo-users' }),
-    getSession: b.query<Session, void>({ query: () => 'session', providesTags: ['Session'] }),
+    getSession: b.query<Session, void>({
+      query: () => 'session',
+      providesTags: ['Session'],
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } catch {
+          rememberSignedIn(false);
+        }
+      },
+    }),
     signIn: b.mutation<Session, { userId: string }>({
       query: (body) => ({ url: 'session', method: 'POST', body }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
-        const { data } = await queryFulfilled;
-        // A different person: drop everything cached for the previous one.
-        dispatch(api.util.resetApiState());
-        dispatch(api.util.upsertQueryData('getSession', undefined, data));
+        try {
+          const { data } = await queryFulfilled;
+          // A different person: drop everything cached for the previous one.
+          dispatch(api.util.resetApiState());
+          dispatch(api.util.upsertQueryData('getSession', undefined, data));
+          rememberSignedIn(true);
+          // Start the data every page needs while the next screen loads.
+          dispatch(api.endpoints.getTickets.initiate());
+          dispatch(api.endpoints.getPeople.initiate());
+          dispatch(api.endpoints.getCompanies.initiate());
+        } catch {
+          /* the sign-in screen shows the error */
+        }
       },
     }),
     signOut: b.mutation<void, void>({
       query: () => ({ url: 'session', method: 'DELETE' }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
-        await queryFulfilled;
-        dispatch(api.util.resetApiState());
+        rememberSignedIn(false);
+        try {
+          await queryFulfilled;
+        } finally {
+          dispatch(api.util.resetApiState());
+        }
       },
     }),
     resetDemo: b.mutation<Session, void>({

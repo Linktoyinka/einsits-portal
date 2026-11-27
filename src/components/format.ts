@@ -1,10 +1,16 @@
 const TZ = 'America/Regina';
 
-const timeFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' });
-const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, month: 'short', day: 'numeric' });
-const fullFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const longDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
+/** Intl formatters are costly to build, so each is created on first use. */
+function lazyFormat(options: Intl.DateTimeFormatOptions) {
+  let fmt: Intl.DateTimeFormat | undefined;
+  return { format: (d: Date) => (fmt ??= new Intl.DateTimeFormat('en-CA', options)).format(d) };
+}
+
+const timeFmt = lazyFormat({ timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+const dayFmt = lazyFormat({ timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const dateFmt = lazyFormat({ timeZone: TZ, month: 'short', day: 'numeric' });
+const fullFmt = lazyFormat({ timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const longDate = lazyFormat({ timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
 
 /** "just now", "12 min ago", "3 h ago", "Tue 10:42 a.m.", "Oct 14". */
 export function relativeTime(iso: string, now: Date): string {

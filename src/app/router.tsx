@@ -2,11 +2,13 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import AppShell from '../components/AppShell';
 import { RequireAuth, RequireRole } from '../features/auth/RequireAuth';
 import { RouteError } from '../components/RouteError';
+// The sign-in screen is the first thing most visitors see, so it ships with the entry chunk.
+import SignInPage from '../features/auth/SignInPage';
 
 const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
 
 export const routes: RouteObject[] = [
-  { path: '/sign-in', lazy: page(() => import('../features/auth/SignInPage')), ErrorBoundary: RouteError },
+  { path: '/sign-in', Component: SignInPage, ErrorBoundary: RouteError },
   {
     path: '/',
     element: (
