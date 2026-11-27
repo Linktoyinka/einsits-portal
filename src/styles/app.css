@@ -1823,3 +1823,19 @@ textarea:focus-visible {
     padding-top: 8px;
   }
 }
+
+/* Late fixes from the 375 px review. */
+.bars td:not(.num) {
+  width: 100%;
+}
+.signin-hours a {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .ticket-side {
+    border-bottom: 0;
+  }
+}
+.bars td.num {
+  padding-left: 10px;
+}
