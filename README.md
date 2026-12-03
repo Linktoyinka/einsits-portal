@@ -4,6 +4,8 @@ A client portal for an IT managed services company: tickets with SLA timers, dev
 
 React, Redux Toolkit and TypeScript on the front end, a Node and Express API, Vitest and Playwright tests, GitHub Actions CI.
 
+Live demo: https://einsits-portal-concept.vercel.app
+
 Concept build. Sample data. Not affiliated with EinsITS.
 
 ## Run it
